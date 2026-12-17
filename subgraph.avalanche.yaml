@@ -28,6 +28,7 @@ dataSources:
         - HubSpokeFlow
         - HubAssetDaily
         - Spoke
+        - NonMarketHubSpoke
         - FeeMint
         - Sweep
         - Reclaim
@@ -35,6 +36,8 @@ dataSources:
       abis:
         - name: Hub
           file: ./abis/Hub.json
+        - name: SpokeProbe
+          file: ./abis/SpokeProbe.json
       eventHandlers:
         - event: Add(indexed uint256,indexed address,uint256,uint256)
           handler: handleAdd
@@ -89,6 +92,7 @@ dataSources:
         - ReservePriceSourceSnapshot
         - DynamicReserveConfig
         - User
+        - UserSpokeAccount
         - UserRiskPremiumSnapshot
         - UserPositionManager
         - UserActivity
@@ -168,6 +172,7 @@ dataSources:
         - ReservePriceSourceSnapshot
         - DynamicReserveConfig
         - User
+        - UserSpokeAccount
         - UserRiskPremiumSnapshot
         - UserPositionManager
         - UserActivity
@@ -247,6 +252,7 @@ dataSources:
         - ReservePriceSourceSnapshot
         - DynamicReserveConfig
         - User
+        - UserSpokeAccount
         - UserRiskPremiumSnapshot
         - UserPositionManager
         - UserActivity
@@ -326,6 +332,7 @@ dataSources:
         - ReservePriceSourceSnapshot
         - DynamicReserveConfig
         - User
+        - UserSpokeAccount
         - UserRiskPremiumSnapshot
         - UserPositionManager
         - UserActivity
@@ -404,6 +411,7 @@ templates:
         - ReservePriceSourceSnapshot
         - DynamicReserveConfig
         - User
+        - UserSpokeAccount
         - UserRiskPremiumSnapshot
         - UserPositionManager
         - UserActivity

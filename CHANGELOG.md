@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.2.2
+
+### Fixed
+- **User totals across spokes.** `User.totalCollateralUSD` and `User.totalDebtUSD` were replaced by `getUserAccountData` for the spoke of the latest event, so a user active on more than one spoke showed only that spoke. Each spoke's latest account data is now stored on `UserSpokeAccount` and summed onto `User`. `activeCollateralCount` and `borrowCount` are summed the same way. `avgCollateralFactor` is the collateral-weighted average. `healthFactor` is the lowest health factor among spokes that currently have debt. Liquidation prices are updated only for positions on the spoke that emitted the event.
+- **Fee receivers and tokenization vaults are not spokes.** Hub `addAsset` registers the fee receiver (`TreasurySpoke`) via `AddSpoke`, and `TokenizationSpoke` ERC-4626 vaults are registered the same way. Neither implements `ORACLE()`. They were stored as stub `Spoke` rows (`oracle: null`) and each spawned a Spoke template that can never decode user-market events. `AddSpoke` (and later hub events) now create a `Spoke` and a template only when `ORACLE()` returns a non-zero address. Other addresses are recorded once as `NonMarketHubSpoke` (`FEE_RECEIVER` or `TOKENIZATION`) and are not templated. User-market spokes added after the initial deploy still get a template. Spokes that are already static data sources (Base Coinbase Stocks, and Avalanche Main, AVAX Correlated, Forex, and Ethena) still do not get a second template.
+
+### Added
+- `UserSpokeAccount`, `NonMarketHubSpoke`.
+- `HubSpokeFlow.spokeAddress` (and `counterpartyAddress` on share transfers) so hub flows keep the counterparty address when it is not a user-market spoke.
+- `DeficitEliminated.callerAddress` / `coveredAddress`. The spoke relations are set only for user-market spokes.
+
 ## v0.2.0 — USD pricing, positions, health, daily rollups
 
 ### Added

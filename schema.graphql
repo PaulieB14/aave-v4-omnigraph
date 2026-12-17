@@ -215,8 +215,12 @@ type HubSpokeFlow @entity(immutable: true) {
   type: HubSpokeFlowType!
   hub: Hub!
   hubAsset: HubAsset!
+  "User-market spoke. Null when the hub counterparty is a fee receiver or tokenization vault."
   spoke: Spoke
+  "Address passed as the spoke, whether or not it is a user-market Spoke."
+  spokeAddress: Bytes!
   counterpartySpoke: Spoke # for TRANSFER_SHARES receiver
+  counterpartyAddress: Bytes
   shares: BigInt
   amount: BigInt
   drawnShares: BigInt
@@ -266,7 +270,10 @@ type User @entity(immutable: false) {
   positionManagers: [UserPositionManager!]! @derivedFrom(field: "user")
   liquidationsAsUser: [LiquidationCall!]! @derivedFrom(field: "user")
   premiumDebtRefreshes: [PremiumDebtRefresh!]! @derivedFrom(field: "user")
-  # v0.2.0 account snapshot from Spoke.getUserAccountData at the user's last event
+  spokeAccounts: [UserSpokeAccount!]! @derivedFrom(field: "user")
+  # Sum of each spoke's latest getUserAccountData (see UserSpokeAccount).
+  # healthFactor is the lowest health factor among spokes that currently have debt.
+  # avgCollateralFactor is the collateral-weighted average across those spokes.
   healthFactor: BigDecimal
   totalCollateralUSD: BigDecimal
   totalDebtUSD: BigDecimal
@@ -424,8 +431,10 @@ type DeficitEliminated @entity(immutable: true) {
   id: Bytes! # txHash . logIndex
   hub: Hub!
   hubAsset: HubAsset!
-  callerSpoke: Spoke!
-  coveredSpoke: Spoke!
+  callerSpoke: Spoke
+  coveredSpoke: Spoke
+  callerAddress: Bytes!
+  coveredAddress: Bytes!
   shares: BigInt!
   deficitAmountRay: BigInt!
   block: BigInt!
@@ -455,6 +464,31 @@ type SpokePositionManagerWhitelist @entity(immutable: false) {
   active: Boolean!
   updatedAtBlock: BigInt!
   updatedAtTx: Bytes!
+}
+
+# Per-spoke account snapshot. User collateral/debt totals are the sum of these.
+type UserSpokeAccount @entity(immutable: false) {
+  id: Bytes! # user . spoke
+  user: User!
+  spoke: Spoke!
+  totalCollateralUSD: BigDecimal!
+  totalDebtUSD: BigDecimal!
+  healthFactor: BigDecimal
+  avgCollateralFactor: BigDecimal!
+  activeCollateralCount: Int!
+  borrowCount: Int!
+  updatedAt: BigInt!
+}
+
+# Hub-listed address that is not a user-market Spoke (no ORACLE()).
+# Treasury fee receivers and TokenizationSpoke vaults are registered via AddSpoke
+# but must not become Spoke entities or Spoke data-source templates.
+type NonMarketHubSpoke @entity(immutable: true) {
+  id: Bytes! # address
+  "FEE_RECEIVER (TreasurySpoke or other non-vault) or TOKENIZATION (ERC-4626 vault)"
+  kind: String!
+  createdAtBlock: BigInt!
+  createdAtTx: Bytes!
 }
 
 # ── v0.2.0: positions, daily rollups, cohorts ───────────────

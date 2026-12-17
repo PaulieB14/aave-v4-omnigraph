@@ -10,6 +10,7 @@ import {
   Reserve,
   User,
   UserReservePosition,
+  UserSpokeAccount,
   ReserveDaily,
   ReserveDailyUser,
   SpokeDaily,
@@ -254,38 +255,143 @@ export function refreshPosition(
   return p as UserReservePosition;
 }
 
+// One spoke's getUserAccountData, kept so User totals can sum every spoke
+// instead of keeping only the spoke of the latest event.
+function storeSpokeAccount(
+  u: User, spokeAddr: Address, ts: BigInt,
+  totalCollateralValue: BigInt, totalDebtValueRay: BigInt,
+  avgCollateralFactor: BigInt, healthFactor: BigInt,
+  activeCollateralCount: BigInt, borrowCount: BigInt,
+): UserSpokeAccount {
+  let spokeId = abytes(spokeAddr);
+  let id = u.id.concat(spokeId);
+  let acc = UserSpokeAccount.load(id);
+  if (acc == null) {
+    acc = new UserSpokeAccount(id);
+    acc.user = u.id;
+    acc.spoke = spokeId;
+  }
+  acc.totalCollateralUSD = totalCollateralValue.toBigDecimal().div(VALUE_UNIT);
+  acc.totalDebtUSD = totalDebtValueRay.toBigDecimal().div(VALUE_UNIT).div(RAY);
+  acc.avgCollateralFactor = avgCollateralFactor.toBigDecimal().div(WAD);
+  acc.activeCollateralCount = activeCollateralCount.toI32();
+  acc.borrowCount = borrowCount.toI32();
+  // HF is uint256.max when there is no debt; store null in that case.
+  if (!totalDebtValueRay.isZero()) {
+    acc.healthFactor = healthFactor.toBigDecimal().div(WAD);
+  } else {
+    acc.healthFactor = null;
+  }
+  acc.updatedAt = ts;
+  acc.save();
+  return acc as UserSpokeAccount;
+}
+
+class AccountRollup {
+  totalColl: BigDecimal;
+  totalDebt: BigDecimal;
+  weightedFactor: BigDecimal;
+  collCount: i32;
+  borrowCount: i32;
+  minHealthFactor: BigDecimal | null;
+
+  constructor() {
+    this.totalColl = ZERO_BD;
+    this.totalDebt = ZERO_BD;
+    this.weightedFactor = ZERO_BD;
+    this.collCount = 0;
+    this.borrowCount = 0;
+    this.minHealthFactor = null;
+  }
+
+  add(a: UserSpokeAccount): void {
+    this.totalColl = this.totalColl.plus(a.totalCollateralUSD);
+    this.totalDebt = this.totalDebt.plus(a.totalDebtUSD);
+    this.weightedFactor = this.weightedFactor.plus(a.avgCollateralFactor.times(a.totalCollateralUSD));
+    this.collCount += a.activeCollateralCount;
+    this.borrowCount += a.borrowCount;
+    if (a.healthFactor !== null && a.totalDebtUSD.gt(ZERO_BD)) {
+      let hf = a.healthFactor as BigDecimal;
+      if (this.minHealthFactor === null || hf.lt(this.minHealthFactor as BigDecimal)) {
+        this.minHealthFactor = hf;
+      }
+    }
+  }
+}
+
+// Sum every spoke snapshot onto the user. `current` is included even if the
+// derived load does not see the row just saved in this handler.
+function rollupUserAccounts(u: User, current: UserSpokeAccount, ts: BigInt): void {
+  let roll = new AccountRollup();
+  let accounts = u.spokeAccounts.load();
+  let seen = false;
+  for (let i = 0; i < accounts.length; i++) {
+    let a = accounts[i];
+    if (a.id.equals(current.id)) seen = true;
+    roll.add(a);
+  }
+  if (!seen) roll.add(current);
+  u.totalCollateralUSD = roll.totalColl;
+  u.totalDebtUSD = roll.totalDebt;
+  u.activeCollateralCount = roll.collCount;
+  u.borrowCount = roll.borrowCount;
+  u.avgCollateralFactor = roll.totalColl.gt(ZERO_BD) ? roll.weightedFactor.div(roll.totalColl) : ZERO_BD;
+  u.healthFactor = roll.minHealthFactor;
+  u.accountUpdatedAt = ts;
+}
+
+function readAndStoreAccount(u: User, userAddr: Address, spokeAddr: Address, ts: BigInt): UserSpokeAccount | null {
+  let res = SpokeContract.bind(spokeAddr).try_getUserAccountData(userAddr);
+  if (res.reverted) return null;
+  let v = res.value;
+  let acc = storeSpokeAccount(
+    u, spokeAddr, ts,
+    v.totalCollateralValue, v.totalDebtValueRay,
+    v.avgCollateralFactor, v.healthFactor,
+    v.activeCollateralCount, v.borrowCount,
+  );
+  rollupUserAccounts(u, acc, ts);
+  return acc;
+}
+
+// Account refresh with no position context (RefreshAllUserDynamicConfig).
+export function refreshUserAccountOnly(u: User, userAddr: Address, spokeAddr: Address, ts: BigInt): void {
+  readAndStoreAccount(u, userAddr, spokeAddr, ts);
+}
+
 // Account-level health from Spoke.getUserAccountData (uses the user's current dynamic config).
+// Collateral and debt on User are the sum across spokes. Liquidation price stays
+// spoke-local: spokes are separate markets, so another spoke's HF must not be applied here.
 export function refreshAccount(u: User, userAddr: Address, spokeAddr: Address, ts: BigInt, pos: UserReservePosition, r: Reserve): void {
   let res = SpokeContract.bind(spokeAddr).try_getUserAccountData(userAddr);
   if (res.reverted) return;
   let v = res.value;
-  let hadDebt = u.totalDebtUSD !== null && (u.totalDebtUSD as BigDecimal).gt(ZERO_BD);
-  u.totalCollateralUSD = v.totalCollateralValue.toBigDecimal().div(VALUE_UNIT);
-  u.totalDebtUSD = v.totalDebtValueRay.toBigDecimal().div(VALUE_UNIT).div(RAY);
-  u.avgCollateralFactor = v.avgCollateralFactor.toBigDecimal().div(WAD);
-  u.activeCollateralCount = v.activeCollateralCount.toI32();
-  u.borrowCount = v.borrowCount.toI32();
-  u.accountUpdatedAt = ts;
+  let acc = storeSpokeAccount(
+    u, spokeAddr, ts,
+    v.totalCollateralValue, v.totalDebtValueRay,
+    v.avgCollateralFactor, v.healthFactor,
+    v.activeCollateralCount, v.borrowCount,
+  );
+  rollupUserAccounts(u, acc, ts);
   let hasDebt = !v.totalDebtValueRay.isZero();
-  // HF is uint256.max when there is no debt; store null in that case.
-  if (hasDebt) {
-    u.healthFactor = v.healthFactor.toBigDecimal().div(WAD);
-  } else {
-    u.healthFactor = null;
+  let spokeHf: BigDecimal | null = null;
+  if (hasDebt && !v.healthFactor.isZero()) {
+    spokeHf = v.healthFactor.toBigDecimal().div(WAD);
   }
-  // Single-collateral users: HF scales linearly with that collateral's price,
-  // so liquidation price = price / HF. Evaluate across ALL the user's positions
-  // (the event's reserve is often the debt reserve, not the collateral).
+  // Single-collateral on THIS spoke: HF scales linearly with that collateral's price,
+  // so liquidation price = price / HF. The event's reserve is often the debt reserve.
   pos.save();
-  let single = hasDebt && v.activeCollateralCount.equals(BigInt.fromI32(1)) && !v.healthFactor.isZero();
+  let single = hasDebt && v.activeCollateralCount.equals(BigInt.fromI32(1)) && spokeHf !== null;
+  let spokeId = abytes(spokeAddr);
   let all = u.positions.load();
   for (let i = 0; i < all.length; i++) {
     let p = all[i];
+    if (!p.spoke.equals(spokeId)) continue;
     let newVal: BigDecimal | null = null;
     if (single && p.usingAsCollateral && !p.supplied.isZero()) {
       let rr = Reserve.load(p.reserve);
       if (rr != null && rr.lastPriceUSD !== null) {
-        newVal = (rr.lastPriceUSD as BigDecimal).div(u.healthFactor as BigDecimal);
+        newVal = (rr.lastPriceUSD as BigDecimal).div(spokeHf as BigDecimal);
       }
     }
     let cur = p.liquidationPriceUSD;

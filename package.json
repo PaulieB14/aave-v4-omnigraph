@@ -1,6 +1,6 @@
 {
   "name": "aave-v4-omnigraph",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Aave V4 Omnigraph \u2014 Hub\u2194Spoke routing, risk-premium trajectory, liquidation post-mortems, config governance trail, treasury/fee/deficit accounting. Indexes everything AaveKit's GraphQL API doesn't expose.",
   "repository": "https://github.com/PaulieB14/aave-v4-omnigraph",
@@ -15,10 +15,12 @@
     "deploy:base": "graph deploy aave-v-4-base subgraph.base.yaml -o build-base",
     "codegen:avalanche": "graph codegen subgraph.avalanche.yaml",
     "build:avalanche": "graph build subgraph.avalanche.yaml -o build-avalanche",
-    "deploy:avalanche": "graph deploy aave-v-4-avalanche subgraph.avalanche.yaml -o build-avalanche"
+    "deploy:avalanche": "graph deploy aave-v-4-avalanche subgraph.avalanche.yaml -o build-avalanche",
+    "test": "graph test"
   },
   "devDependencies": {
     "@graphprotocol/graph-cli": "^0.97.0",
-    "@graphprotocol/graph-ts": "^0.38.0"
+    "@graphprotocol/graph-ts": "^0.38.0",
+    "matchstick-as": "^0.6.0"
   }
 }
