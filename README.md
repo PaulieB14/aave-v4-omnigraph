@@ -20,6 +20,30 @@ A subgraph for Aave V4 that indexes everything [AaveKit's GraphQL API](https://a
 - **Hub Prime** `0x943827DCA022D0F354a8a8c332dA1e5Eb9f9F931`
 - **Spokes**: discovered dynamically via the `AddSpoke` event on each Hub (Main, Bluechip, Kelp, Lido, Ethena*, EtherFi, Forex, Gold, Lombard, Treasury, etc.).
 
+## Contracts indexed (Avalanche C-Chain)
+
+Manifest: `subgraph.avalanche.yaml`. Network slug: `avalanche` (chainId 43114). Studio slug: `aave-v-4-avalanche`.
+
+Addresses match the [Aave DAO permissions book](https://github.com/aave-dao/aave-permissions-book/blob/main/out/AVALANCHE-V4.md). Avalanche V4 has one hub.
+
+| Contract | Address | startBlock |
+|---|---|---|
+| **Hub Core** | `0xd07369fAE4A5BB13c9Ce446B052c7867B1AbDf6e` | 89721368 |
+| **Main Spoke** | `0x435272CefF93a1E657E8ABfdf0A13e95900A3a56` | 89721383 |
+| **AVAX Correlated Spoke** | `0x3b517594277c67307CF2d7CBE6FE1D4399B68c41` | 89721395 |
+| **Forex Spoke** | `0x6a37776B5E026dBdF043b4F933c323C84DD1B514` | 89721405 |
+| **Ethena Ecosystem Spoke** | `0xaf22446124e566e54845f65b722E4dCbf12b650A` | 97438828 |
+
+Each `startBlock` is that contract's deployment block (Core Hub deployed 2026-07-07, before the July 15 public launch). The four market spokes are static data sources: `SetSpokeImmutables` and the initial `UpdateLiquidationConfig` are emitted in the spoke's deployment transaction, before the hub's `AddSpoke`. A template created from `AddSpoke` would miss them, and `maxUserReservesLimit` is only set from `SetSpokeImmutables`. Those addresses are listed in `STATIC_SPOKES` so `AddSpoke` does not create a second data source.
+
+The `Spoke` template still indexes any later spoke the hub registers with `AddSpoke` (Treasury spoke, tokenization spokes, and future markets).
+
+```bash
+npm run codegen:avalanche
+npm run build:avalanche
+npm run deploy:avalanche
+```
+
 ## Best practices applied
 
 - `Bytes` for entity IDs (perf)
@@ -32,7 +56,7 @@ A subgraph for Aave V4 that indexes everything [AaveKit's GraphQL API](https://a
 ## Roadmap
 
 - v0.1 (this): MVP — Hub Core + Plus + Prime, dynamic Spoke template, all flow + activity + liquidation + config events on Ethereum mainnet
-- v0.2: cross-chain expansion as V4 deploys to other chains
+- v0.2: cross-chain expansion (Base, Avalanche) as V4 deploys to other chains
 - v0.3: derived analytics (per-Hub utilization rolling windows, liquidator efficiency rankings, premium-curve fitting)
 - v1.0: x402 gateway in front for agent-pay-per-query
 
