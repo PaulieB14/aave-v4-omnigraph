@@ -4,6 +4,7 @@
 .env.local
 build
 build-base
+build-avalanche
 build/
 generated
 generated/

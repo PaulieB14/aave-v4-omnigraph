@@ -52,24 +52,34 @@ const PLUS = "0x06002e9c4412cb7814a791ea3666d905871e536a";
 const PRIME = "0x943827dca022d0f354a8a8c332da1e5eb9f9f931";
 const GLOBAL_DOLLAR = "0x62d63197660c080236193ca60b70e49a08e90368";
 const COINBASE_STOCKS = "0xa4d5947eb727a052bae69c593ffc84247ec9864e";
+const AVALANCHE_CORE = "0xd07369fae4a5bb13c9ce446b052c7867b1abdf6e";
 
 // Spokes listed as static data sources in the manifest for this network.
-const STATIC_SPOKES: string[] = ["0x17905db0e4a3514467539956c084180616ae7b8d"];
+// A template must not also be created for these, or events double-index.
+const STATIC_SPOKES: string[] = [
+  "0x17905db0e4a3514467539956c084180616ae7b8d", // base Coinbase Stocks
+  "0x435272ceff93a1e657e8abfdf0a13e95900a3a56", // avalanche Main
+  "0x6a37776b5e026dbdf043b4f933c323c84dd1b514", // avalanche Forex
+  "0x3b517594277c67307cf2d7cbe6fe1d4399b68c41", // avalanche AVAX Correlated
+  "0xaf22446124e566e54845f65b722e4dcbf12b650a", // avalanche Ethena Ecosystem
+];
 
 function isStaticSpoke(addr: Address): boolean {
-  if (dataSource.network() != "base") return false;
+  let n = dataSource.network();
+  if (n != "base" && n != "avalanche") return false;
   return STATIC_SPOKES.includes(addr.toHexString().toLowerCase());
 }
 
 function chainIdOf(): i32 {
   let n = dataSource.network();
   if (n == "base") return 8453;
+  if (n == "avalanche") return 43114;
   return 1;
 }
 
 function hubName(addr: Address): string {
   let a = addr.toHexString().toLowerCase();
-  if (a == CORE) return "Core";
+  if (a == CORE || a == AVALANCHE_CORE) return "Core";
   if (a == PLUS) return "Plus";
   if (a == PRIME) return "Prime";
   if (a == GLOBAL_DOLLAR) return "Global Dollar";

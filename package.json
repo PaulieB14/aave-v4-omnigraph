@@ -12,7 +12,10 @@
     "auth": "graph auth",
     "codegen:base": "graph codegen subgraph.base.yaml",
     "build:base": "graph build subgraph.base.yaml -o build-base",
-    "deploy:base": "graph deploy aave-v-4-base subgraph.base.yaml -o build-base"
+    "deploy:base": "graph deploy aave-v-4-base subgraph.base.yaml -o build-base",
+    "codegen:avalanche": "graph codegen subgraph.avalanche.yaml",
+    "build:avalanche": "graph build subgraph.avalanche.yaml -o build-avalanche",
+    "deploy:avalanche": "graph deploy aave-v-4-avalanche subgraph.avalanche.yaml -o build-avalanche"
   },
   "devDependencies": {
     "@graphprotocol/graph-cli": "^0.97.0",
