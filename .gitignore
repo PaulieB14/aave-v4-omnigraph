@@ -10,3 +10,5 @@ generated
 generated/
 node_modules
 node_modules/
+tests/.latest.json
+tests/.bin

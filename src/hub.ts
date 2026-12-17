@@ -39,12 +39,14 @@ import {
   HubSpokeFlow,
   HubAssetDaily,
   Spoke,
+  NonMarketHubSpoke,
   FeeMint,
   Sweep,
   Reclaim,
   DeficitEliminated,
 } from "../generated/schema";
 import { Spoke as SpokeTemplate } from "../generated/templates";
+import { SpokeProbe } from "../generated/HubCore/SpokeProbe";
 
 // ── Hub name registry ─────────────────────────────────────
 const CORE = "0xcca852bc40e560adc3b1cc58ca5b55638ce826c9";
@@ -53,6 +55,7 @@ const PRIME = "0x943827dca022d0f354a8a8c332da1e5eb9f9f931";
 const GLOBAL_DOLLAR = "0x62d63197660c080236193ca60b70e49a08e90368";
 const COINBASE_STOCKS = "0xa4d5947eb727a052bae69c593ffc84247ec9864e";
 const AVALANCHE_CORE = "0xd07369fae4a5bb13c9ce446b052c7867b1abdf6e";
+const ZERO_ADDR = Address.fromString("0x0000000000000000000000000000000000000000");
 
 // Spokes listed as static data sources in the manifest for this network.
 // A template must not also be created for these, or events double-index.
@@ -85,6 +88,26 @@ function hubName(addr: Address): string {
   if (a == GLOBAL_DOLLAR) return "Global Dollar";
   if (a == COINBASE_STOCKS) return "Coinbase Stocks";
   return "Unknown";
+}
+
+function addrId(addr: Address): Bytes {
+  return Bytes.fromHexString(addr.toHexString());
+}
+
+// User-market spokes expose ORACLE(). Treasury fee receivers and TokenizationSpoke
+// vaults are also registered with AddSpoke, but neither implements ORACLE().
+// eth_call runs against the end of the event's block, after the spoke constructor
+// has set ORACLE() (SetSpokeImmutables is emitted from the constructor).
+function isUserMarketSpoke(addr: Address): boolean {
+  let oracle = SpokeProbe.bind(addr).try_ORACLE();
+  return !oracle.reverted && !oracle.value.equals(ZERO_ADDR);
+}
+
+function nonMarketKind(addr: Address): string {
+  // TokenizationSpoke.hub() is the connected hub. TreasurySpoke has no hub().
+  let hub = SpokeProbe.bind(addr).try_hub();
+  if (!hub.reverted && !hub.value.equals(ZERO_ADDR)) return "TOKENIZATION";
+  return "FEE_RECEIVER";
 }
 
 // ── ID helpers (Bytes-based for performance) ─────────────
@@ -133,27 +156,44 @@ function getOrCreateHubAsset(hubAddr: Address, assetId: BigInt, block: BigInt, t
   return a as HubAsset;
 }
 
-function getOrCreateSpoke(addr: Address, block: BigInt, tx: Bytes): Spoke {
-  let id = Bytes.fromHexString(addr.toHexString());
+// Returns the user-market Spoke, creating it and its template on first sight.
+// Fee receivers and tokenization vaults are recorded as NonMarketHubSpoke and
+// do not get a Spoke entity or a template. A null return means "not a market".
+function ensureUserSpoke(addr: Address, block: BigInt, tx: Bytes): Spoke | null {
+  let id = addrId(addr);
   let s = Spoke.load(id);
-  if (s == null) {
-    s = new Spoke(id);
-    s.createdAtBlock = block;
-    s.createdAtTx = tx;
-    // First hub that registers the spoke. A spoke can connect to several hubs;
-    // the full set is available via HubSpokeConfig.
-    s.hub = Bytes.fromHexString(dataSource.address().toHexString());
-    s.save();
-    // Spin up a Spoke data source so we start indexing this spoke's events.
-    // Spokes indexed by a static data source (deployed + configured before the
-    // hub's AddSpoke) must not also get a template, or events double-index.
-    if (!isStaticSpoke(addr)) SpokeTemplate.create(addr);
+  if (s != null) {
+    if (s.hub === null) {
+      // First hub that registers the spoke. A spoke can connect to several hubs;
+      // the full set is available via HubSpokeConfig.
+      s.hub = Bytes.fromHexString(dataSource.address().toHexString());
+      s.save();
+    }
+    return s as Spoke;
   }
-  if (s.hub === null) {
-    s.hub = Bytes.fromHexString(dataSource.address().toHexString());
-    s.save();
+  if (NonMarketHubSpoke.load(id) != null) return null;
+  if (!isUserMarketSpoke(addr)) {
+    let marker = new NonMarketHubSpoke(id);
+    marker.kind = nonMarketKind(addr);
+    marker.createdAtBlock = block;
+    marker.createdAtTx = tx;
+    marker.save();
+    return null;
   }
+  s = new Spoke(id);
+  s.createdAtBlock = block;
+  s.createdAtTx = tx;
+  s.hub = Bytes.fromHexString(dataSource.address().toHexString());
+  s.save();
+  // Spokes indexed by a static data source (deployed + configured before the
+  // hub's AddSpoke) must not also get a template, or events double-index.
+  if (!isStaticSpoke(addr)) SpokeTemplate.create(addr);
   return s as Spoke;
+}
+
+function setFlowSpoke(f: HubSpokeFlow, spoke: Spoke | null, addr: Address): void {
+  f.spokeAddress = addrId(addr);
+  if (spoke != null) f.spoke = (spoke as Spoke).id;
 }
 
 function dayBucket(timestamp: BigInt): i32 {
@@ -183,12 +223,12 @@ function getOrCreateHubAssetDaily(hubAsset: HubAsset, timestamp: BigInt): HubAss
 export function handleAdd(event: AddEvent): void {
   let hubAddr = dataSource.address();
   let asset = getOrCreateHubAsset(hubAddr, event.params.assetId, event.block.number, event.transaction.hash);
-  let spoke = getOrCreateSpoke(event.params.spoke, event.block.number, event.transaction.hash);
+  let spoke = ensureUserSpoke(event.params.spoke, event.block.number, event.transaction.hash);
   let f = new HubSpokeFlow(eventIdOf(event.transaction.hash, event.logIndex));
   f.type = "ADD";
   f.hub = asset.hub;
   f.hubAsset = asset.id;
-  f.spoke = spoke.id;
+  setFlowSpoke(f, spoke, event.params.spoke);
   f.shares = event.params.shares;
   f.amount = event.params.amount;
   f.block = event.block.number;
@@ -208,12 +248,12 @@ export function handleAdd(event: AddEvent): void {
 export function handleRemove(event: RemoveEvent): void {
   let hubAddr = dataSource.address();
   let asset = getOrCreateHubAsset(hubAddr, event.params.assetId, event.block.number, event.transaction.hash);
-  let spoke = getOrCreateSpoke(event.params.spoke, event.block.number, event.transaction.hash);
+  let spoke = ensureUserSpoke(event.params.spoke, event.block.number, event.transaction.hash);
   let f = new HubSpokeFlow(eventIdOf(event.transaction.hash, event.logIndex));
   f.type = "REMOVE";
   f.hub = asset.hub;
   f.hubAsset = asset.id;
-  f.spoke = spoke.id;
+  setFlowSpoke(f, spoke, event.params.spoke);
   f.shares = event.params.shares;
   f.amount = event.params.amount;
   f.block = event.block.number;
@@ -233,12 +273,12 @@ export function handleRemove(event: RemoveEvent): void {
 export function handleDraw(event: DrawEvent): void {
   let hubAddr = dataSource.address();
   let asset = getOrCreateHubAsset(hubAddr, event.params.assetId, event.block.number, event.transaction.hash);
-  let spoke = getOrCreateSpoke(event.params.spoke, event.block.number, event.transaction.hash);
+  let spoke = ensureUserSpoke(event.params.spoke, event.block.number, event.transaction.hash);
   let f = new HubSpokeFlow(eventIdOf(event.transaction.hash, event.logIndex));
   f.type = "DRAW";
   f.hub = asset.hub;
   f.hubAsset = asset.id;
-  f.spoke = spoke.id;
+  setFlowSpoke(f, spoke, event.params.spoke);
   f.drawnShares = event.params.drawnShares;
   f.drawnAmount = event.params.drawnAmount;
   f.block = event.block.number;
@@ -258,12 +298,12 @@ export function handleDraw(event: DrawEvent): void {
 export function handleRestore(event: RestoreEvent): void {
   let hubAddr = dataSource.address();
   let asset = getOrCreateHubAsset(hubAddr, event.params.assetId, event.block.number, event.transaction.hash);
-  let spoke = getOrCreateSpoke(event.params.spoke, event.block.number, event.transaction.hash);
+  let spoke = ensureUserSpoke(event.params.spoke, event.block.number, event.transaction.hash);
   let f = new HubSpokeFlow(eventIdOf(event.transaction.hash, event.logIndex));
   f.type = "RESTORE";
   f.hub = asset.hub;
   f.hubAsset = asset.id;
-  f.spoke = spoke.id;
+  setFlowSpoke(f, spoke, event.params.spoke);
   f.drawnShares = event.params.drawnShares;
   f.drawnAmount = event.params.drawnAmount;
   f.premiumAmount = event.params.premiumAmount;
@@ -287,12 +327,12 @@ export function handleRestore(event: RestoreEvent): void {
 export function handleRefreshPremium(event: RefreshPremiumEvent): void {
   let hubAddr = dataSource.address();
   let asset = getOrCreateHubAsset(hubAddr, event.params.assetId, event.block.number, event.transaction.hash);
-  let spoke = getOrCreateSpoke(event.params.spoke, event.block.number, event.transaction.hash);
+  let spoke = ensureUserSpoke(event.params.spoke, event.block.number, event.transaction.hash);
   let f = new HubSpokeFlow(eventIdOf(event.transaction.hash, event.logIndex));
   f.type = "REFRESH_PREMIUM";
   f.hub = asset.hub;
   f.hubAsset = asset.id;
-  f.spoke = spoke.id;
+  setFlowSpoke(f, spoke, event.params.spoke);
   f.premiumSharesDelta = event.params.premiumDelta.sharesDelta;
   f.premiumOffsetRayDelta = event.params.premiumDelta.offsetRayDelta;
   f.restoredPremiumRay = event.params.premiumDelta.restoredPremiumRay;
@@ -306,12 +346,12 @@ export function handleRefreshPremium(event: RefreshPremiumEvent): void {
 export function handleReportDeficit(event: ReportDeficitEvent): void {
   let hubAddr = dataSource.address();
   let asset = getOrCreateHubAsset(hubAddr, event.params.assetId, event.block.number, event.transaction.hash);
-  let spoke = getOrCreateSpoke(event.params.spoke, event.block.number, event.transaction.hash);
+  let spoke = ensureUserSpoke(event.params.spoke, event.block.number, event.transaction.hash);
   let f = new HubSpokeFlow(eventIdOf(event.transaction.hash, event.logIndex));
   f.type = "REPORT_DEFICIT";
   f.hub = asset.hub;
   f.hubAsset = asset.id;
-  f.spoke = spoke.id;
+  setFlowSpoke(f, spoke, event.params.spoke);
   f.drawnShares = event.params.drawnShares;
   f.deficitAmountRay = event.params.deficitAmountRay;
   f.premiumSharesDelta = event.params.premiumDelta.sharesDelta;
@@ -335,14 +375,15 @@ export function handleReportDeficit(event: ReportDeficitEvent): void {
 export function handleTransferShares(event: TransferSharesEvent): void {
   let hubAddr = dataSource.address();
   let asset = getOrCreateHubAsset(hubAddr, event.params.assetId, event.block.number, event.transaction.hash);
-  let sender = getOrCreateSpoke(event.params.sender, event.block.number, event.transaction.hash);
-  let receiver = getOrCreateSpoke(event.params.receiver, event.block.number, event.transaction.hash);
+  let sender = ensureUserSpoke(event.params.sender, event.block.number, event.transaction.hash);
+  let receiver = ensureUserSpoke(event.params.receiver, event.block.number, event.transaction.hash);
   let f = new HubSpokeFlow(eventIdOf(event.transaction.hash, event.logIndex));
   f.type = "TRANSFER_SHARES";
   f.hub = asset.hub;
   f.hubAsset = asset.id;
-  f.spoke = sender.id;
-  f.counterpartySpoke = receiver.id;
+  setFlowSpoke(f, sender, event.params.sender);
+  f.counterpartyAddress = addrId(event.params.receiver);
+  if (receiver != null) f.counterpartySpoke = (receiver as Spoke).id;
   f.shares = event.params.shares;
   f.block = event.block.number;
   f.timestamp = event.block.timestamp;
@@ -389,20 +430,24 @@ export function handleUpdateAssetConfig(event: UpdateAssetConfigEvent): void {
 }
 
 export function handleAddSpoke(event: AddSpokeEvent): void {
-  getOrCreateSpoke(event.params.spoke, event.block.number, event.transaction.hash);
+  ensureUserSpoke(event.params.spoke, event.block.number, event.transaction.hash);
 }
 
 export function handleUpdateSpokeConfig(event: UpdateSpokeConfigEvent): void {
   let hubAddr = dataSource.address();
   let asset = getOrCreateHubAsset(hubAddr, event.params.assetId, event.block.number, event.transaction.hash);
-  let spoke = getOrCreateSpoke(event.params.spoke, event.block.number, event.transaction.hash);
+  let spoke = ensureUserSpoke(event.params.spoke, event.block.number, event.transaction.hash);
+  // Fee receivers and tokenization vaults are configured on the hub, but they
+  // are not user markets and have no Spoke entity to hang a config on.
+  if (spoke == null) return;
+  let market = spoke as Spoke;
   let id = configIdOf(hubAddr, event.params.assetId, event.params.spoke);
   let c = HubSpokeConfig.load(id);
   if (c == null) {
     c = new HubSpokeConfig(id);
     c.hub = asset.hub;
     c.hubAsset = asset.id;
-    c.spoke = spoke.id;
+    c.spoke = market.id;
   }
   c.addCap = event.params.config.addCap;
   c.drawCap = event.params.config.drawCap;
@@ -480,13 +525,15 @@ export function handleReclaim(event: ReclaimEvent): void {
 export function handleEliminateDeficit(event: EliminateDeficitEvent): void {
   let hubAddr = dataSource.address();
   let asset = getOrCreateHubAsset(hubAddr, event.params.assetId, event.block.number, event.transaction.hash);
-  let caller = getOrCreateSpoke(event.params.callerSpoke, event.block.number, event.transaction.hash);
-  let covered = getOrCreateSpoke(event.params.coveredSpoke, event.block.number, event.transaction.hash);
+  let caller = ensureUserSpoke(event.params.callerSpoke, event.block.number, event.transaction.hash);
+  let covered = ensureUserSpoke(event.params.coveredSpoke, event.block.number, event.transaction.hash);
   let f = new DeficitEliminated(eventIdOf(event.transaction.hash, event.logIndex));
   f.hub = asset.hub;
   f.hubAsset = asset.id;
-  f.callerSpoke = caller.id;
-  f.coveredSpoke = covered.id;
+  f.callerAddress = addrId(event.params.callerSpoke);
+  f.coveredAddress = addrId(event.params.coveredSpoke);
+  if (caller != null) f.callerSpoke = (caller as Spoke).id;
+  if (covered != null) f.coveredSpoke = (covered as Spoke).id;
   f.shares = event.params.shares;
   f.deficitAmountRay = event.params.deficitAmountRay;
   f.block = event.block.number;

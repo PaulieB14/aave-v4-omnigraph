@@ -1,6 +1,6 @@
 import { Address, BigDecimal, BigInt, Bytes, dataSource } from "@graphprotocol/graph-ts";
 import {
-  ZERO_BD, toUSD, refreshReserve, refreshPosition, refreshAccount, trackDaily,
+  ZERO_BD, toUSD, refreshReserve, refreshPosition, refreshAccount, refreshUserAccountOnly, trackDaily,
   hourOfWeekUTC, dayOfWeekUTC, isUSMarketHours,
 } from "./v2";
 import {
@@ -584,14 +584,10 @@ export function handleRefreshSingleUserDynamicConfig(event: RefreshSingleUserDyn
 }
 
 export function handleRefreshAllUserDynamicConfig(event: RefreshAllUserDynamicConfigEvent): void {
-  // No reserve in the event; just refresh account health.
+  // No reserve in the event; refresh this spoke's account snapshot and re-sum the user.
   let spokeAddr = dataSource.address();
+  getOrCreateSpoke(spokeAddr, event.block.number, event.transaction.hash);
   let u = getOrCreateUser(event.params.user);
-  let res = SpokeContract.bind(spokeAddr).try_getUserAccountData(event.params.user);
-  if (res.reverted) return;
-  if (!res.value.totalDebtValueRay.isZero()) {
-    u.healthFactor = res.value.healthFactor.toBigDecimal().div(BigDecimal.fromString("1000000000000000000"));
-  }
-  u.accountUpdatedAt = event.block.timestamp;
+  refreshUserAccountOnly(u, event.params.user, spokeAddr, event.block.timestamp);
   u.save();
 }

@@ -28,6 +28,7 @@ dataSources:
         - HubSpokeFlow
         - HubAssetDaily
         - Spoke
+        - NonMarketHubSpoke
         - FeeMint
         - Sweep
         - Reclaim
@@ -35,6 +36,8 @@ dataSources:
       abis:
         - name: Hub
           file: ./abis/Hub.json
+        - name: SpokeProbe
+          file: ./abis/SpokeProbe.json
       eventHandlers:
         - event: Add(indexed uint256,indexed address,uint256,uint256)
           handler: handleAdd
@@ -88,6 +91,7 @@ dataSources:
         - HubSpokeFlow
         - HubAssetDaily
         - Spoke
+        - NonMarketHubSpoke
         - FeeMint
         - Sweep
         - Reclaim
@@ -95,6 +99,8 @@ dataSources:
       abis:
         - name: Hub
           file: ./abis/Hub.json
+        - name: SpokeProbe
+          file: ./abis/SpokeProbe.json
       eventHandlers:
         - event: Add(indexed uint256,indexed address,uint256,uint256)
           handler: handleAdd
@@ -148,6 +154,7 @@ dataSources:
         - HubSpokeFlow
         - HubAssetDaily
         - Spoke
+        - NonMarketHubSpoke
         - FeeMint
         - Sweep
         - Reclaim
@@ -155,6 +162,8 @@ dataSources:
       abis:
         - name: Hub
           file: ./abis/Hub.json
+        - name: SpokeProbe
+          file: ./abis/SpokeProbe.json
       eventHandlers:
         - event: Add(indexed uint256,indexed address,uint256,uint256)
           handler: handleAdd
@@ -208,6 +217,7 @@ dataSources:
         - HubSpokeFlow
         - HubAssetDaily
         - Spoke
+        - NonMarketHubSpoke
         - FeeMint
         - Sweep
         - Reclaim
@@ -215,6 +225,8 @@ dataSources:
       abis:
         - name: Hub
           file: ./abis/Hub.json
+        - name: SpokeProbe
+          file: ./abis/SpokeProbe.json
       eventHandlers:
         - event: Add(indexed uint256,indexed address,uint256,uint256)
           handler: handleAdd
@@ -268,6 +280,7 @@ templates:
         - ReservePriceSourceSnapshot
         - DynamicReserveConfig
         - User
+        - UserSpokeAccount
         - UserRiskPremiumSnapshot
         - UserPositionManager
         - UserActivity

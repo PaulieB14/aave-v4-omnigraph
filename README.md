@@ -18,7 +18,7 @@ A subgraph for Aave V4 that indexes everything [AaveKit's GraphQL API](https://a
 - **Hub Core** `0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9`
 - **Hub Plus** `0x06002e9c4412CB7814a791eA3666D905871E536A`
 - **Hub Prime** `0x943827DCA022D0F354a8a8c332dA1e5Eb9f9F931`
-- **Spokes**: discovered dynamically via the `AddSpoke` event on each Hub (Main, Bluechip, Kelp, Lido, Ethena*, EtherFi, Forex, Gold, Lombard, Treasury, etc.).
+- **Spokes**: user-market spokes are discovered via `AddSpoke` when the address implements `ORACLE()` (Main, Bluechip, Kelp, Lido, Ethena, EtherFi, Forex, Gold, Lombard, and spokes added later). Treasury fee receivers and TokenizationSpoke vaults are registered on the Hub too, but they are not indexed as `Spoke` entities and do not spawn a Spoke template.
 
 ## Contracts indexed (Avalanche C-Chain)
 
@@ -36,7 +36,7 @@ Addresses match the [Aave DAO permissions book](https://github.com/aave-dao/aave
 
 Each `startBlock` is that contract's deployment block (Core Hub deployed 2026-07-07, before the July 15 public launch). The four market spokes are static data sources: `SetSpokeImmutables` and the initial `UpdateLiquidationConfig` are emitted in the spoke's deployment transaction, before the hub's `AddSpoke`. A template created from `AddSpoke` would miss them, and `maxUserReservesLimit` is only set from `SetSpokeImmutables`. Those addresses are listed in `STATIC_SPOKES` so `AddSpoke` does not create a second data source.
 
-The `Spoke` template still indexes any later spoke the hub registers with `AddSpoke` (Treasury spoke, tokenization spokes, and future markets).
+The `Spoke` template still indexes a later user-market spoke the hub registers with `AddSpoke`, which is an address whose `ORACLE()` is set. Treasury fee receivers and TokenizationSpoke vaults are registered the same way but do not implement `ORACLE()`, so they are not `Spoke` entities and do not get a template.
 
 ```bash
 npm run codegen:avalanche
