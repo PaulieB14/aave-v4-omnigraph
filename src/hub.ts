@@ -39,6 +39,9 @@ import {
   HubSpokeFlow,
   HubAssetDaily,
   Spoke,
+  SpokeLiquidationConfig,
+  Reserve,
+  DynamicReserveConfig,
   NonMarketHubSpoke,
   FeeMint,
   Sweep,
@@ -53,6 +56,7 @@ const CORE = "0xcca852bc40e560adc3b1cc58ca5b55638ce826c9";
 const PLUS = "0x06002e9c4412cb7814a791ea3666d905871e536a";
 const PRIME = "0x943827dca022d0f354a8a8c332da1e5eb9f9f931";
 const GLOBAL_DOLLAR = "0x62d63197660c080236193ca60b70e49a08e90368";
+const SENTORA = "0xd138fcb0e8c52fdbb2ac4573fa4d8925cf11e9c2";
 const COINBASE_STOCKS = "0xa4d5947eb727a052bae69c593ffc84247ec9864e";
 const AVALANCHE_CORE = "0xd07369fae4a5bb13c9ce446b052c7867b1abdf6e";
 const ZERO_ADDR = Address.fromString("0x0000000000000000000000000000000000000000");
@@ -86,6 +90,7 @@ function hubName(addr: Address): string {
   if (a == PLUS) return "Plus";
   if (a == PRIME) return "Prime";
   if (a == GLOBAL_DOLLAR) return "Global Dollar";
+  if (a == SENTORA) return "Sentora";
   if (a == COINBASE_STOCKS) return "Coinbase Stocks";
   return "Unknown";
 }
@@ -185,10 +190,91 @@ function ensureUserSpoke(addr: Address, block: BigInt, tx: Bytes): Spoke | null 
   s.createdAtTx = tx;
   s.hub = Bytes.fromHexString(dataSource.address().toHexString());
   s.save();
+  // Constructor events and any AddReserve before this AddSpoke are not seen by
+  // the template. Read current spoke and reserve state now.
+  backfillMarketSpoke(s as Spoke, addr, block, tx);
   // Spokes indexed by a static data source (deployed + configured before the
   // hub's AddSpoke) must not also get a template, or events double-index.
   if (!isStaticSpoke(addr)) SpokeTemplate.create(addr);
   return s as Spoke;
+}
+
+function backfillMarketSpoke(s: Spoke, spokeAddr: Address, block: BigInt, tx: Bytes): void {
+  let probe = SpokeProbe.bind(spokeAddr);
+  if (s.oracle === null) {
+    let o = probe.try_ORACLE();
+    if (!o.reverted) s.oracle = o.value;
+  }
+  if (s.maxUserReservesLimit === null) {
+    let lim = probe.try_MAX_USER_RESERVES_LIMIT();
+    if (!lim.reverted) s.maxUserReservesLimit = lim.value;
+  }
+  if (s.liquidationConfig === null) {
+    let lc = probe.try_getLiquidationConfig();
+    if (!lc.reverted) {
+      let id = addrId(spokeAddr);
+      let c = new SpokeLiquidationConfig(id);
+      c.spoke = id;
+      c.targetHealthFactor = lc.value.targetHealthFactor;
+      c.healthFactorForMaxBonus = lc.value.healthFactorForMaxBonus;
+      c.liquidationBonusFactor = lc.value.liquidationBonusFactor;
+      c.updatedAtBlock = block;
+      c.updatedAtTx = tx;
+      c.save();
+      s.liquidationConfig = id;
+    }
+  }
+  s.save();
+  let count = probe.try_getReserveCount();
+  if (count.reverted) return;
+  let n = count.value.toI32();
+  for (let i = 0; i < n; i++) {
+    let reserveId = BigInt.fromI32(i);
+    let id = hubAssetIdOf(spokeAddr, reserveId);
+    let r = Reserve.load(id);
+    let res = probe.try_getReserve(reserveId);
+    if (res.reverted) continue;
+    if (r == null) {
+      r = new Reserve(id);
+      r.spoke = addrId(spokeAddr);
+      r.reserveId = reserveId;
+    }
+    r.assetId = BigInt.fromI32(res.value.assetId);
+    r.hub = addrId(res.value.hub);
+    r.underlying = addrId(res.value.underlying);
+    r.decimals = res.value.decimals;
+    let cfg = probe.try_getReserveConfig(reserveId);
+    if (!cfg.reverted) {
+      r.collateralRisk = cfg.value.collateralRisk;
+      r.paused = cfg.value.paused;
+      r.frozen = cfg.value.frozen;
+      r.borrowable = cfg.value.borrowable;
+      r.receiveSharesEnabled = cfg.value.receiveSharesEnabled;
+    } else if (r.collateralRisk === null) {
+      r.collateralRisk = res.value.collateralRisk;
+    }
+    let key = res.value.dynamicConfigKey;
+    r.latestDynamicConfigKey = key;
+    let dc = probe.try_getDynamicReserveConfig(reserveId, res.value.dynamicConfigKey);
+    if (!dc.reverted) {
+      r.collateralFactor = dc.value.collateralFactor;
+      r.maxLiquidationBonus = dc.value.maxLiquidationBonus;
+      r.liquidationFee = dc.value.liquidationFee;
+      let dcId = id.concat(Bytes.fromByteArray(Bytes.fromBigInt(key)));
+      if (DynamicReserveConfig.load(dcId) == null) {
+        let dyn = new DynamicReserveConfig(dcId);
+        dyn.reserve = id;
+        dyn.key = key;
+        dyn.collateralFactor = dc.value.collateralFactor;
+        dyn.maxLiquidationBonus = dc.value.maxLiquidationBonus;
+        dyn.liquidationFee = dc.value.liquidationFee;
+        dyn.createdAtBlock = block;
+        dyn.createdAtTx = tx;
+        dyn.save();
+      }
+    }
+    r.save();
+  }
 }
 
 function setFlowSpoke(f: HubSpokeFlow, spoke: Spoke | null, addr: Address): void {

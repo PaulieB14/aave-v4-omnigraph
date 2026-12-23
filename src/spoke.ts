@@ -92,10 +92,27 @@ function getOrCreateSpoke(spokeAddr: Address, block: BigInt, tx: Bytes): Spoke {
     s.createdAtTx = tx;
     s.save();
   }
-  // SetSpokeImmutables is emitted in the spoke constructor, before the hub's
-  // AddSpoke creates this template, so it is never seen. Read ORACLE() instead.
+  // SetSpokeImmutables and the initial UpdateLiquidationConfig are emitted in
+  // the spoke deployment transaction, before the hub's AddSpoke creates this
+  // template. AddReserve can also land before AddSpoke (Maple SyrupUSDG on
+  // Ethereum). Read current state when those events were missed.
+  backfillSpokeState(s as Spoke, spokeAddr, block, tx);
+  return s as Spoke;
+}
+
+function reserveIdOfSpoke(spokeAddr: Address, reserveId: BigInt): Bytes {
+  return Bytes.fromHexString(spokeAddr.toHexString()).concat(Bytes.fromByteArray(Bytes.fromBigInt(reserveId)));
+}
+
+function dynamicConfigIdOfSpoke(spokeAddr: Address, reserveId: BigInt, key: BigInt): Bytes {
+  return reserveIdOfSpoke(spokeAddr, reserveId).concat(Bytes.fromByteArray(Bytes.fromBigInt(key)));
+}
+
+// Fill fields that constructor / pre-AddSpoke events would have written.
+export function backfillSpokeState(s: Spoke, spokeAddr: Address, block: BigInt, tx: Bytes): void {
+  let sc = SpokeContract.bind(spokeAddr);
   if (s.liquidationConfig === null) {
-    let lc = SpokeContract.bind(spokeAddr).try_getLiquidationConfig();
+    let lc = sc.try_getLiquidationConfig();
     if (!lc.reverted) {
       let id = addrBytes(spokeAddr);
       let c = new SpokeLiquidationConfig(id);
@@ -111,13 +128,76 @@ function getOrCreateSpoke(spokeAddr: Address, block: BigInt, tx: Bytes): Spoke {
     }
   }
   if (s.oracle === null) {
-    let o = SpokeContract.bind(spokeAddr).try_ORACLE();
+    let o = sc.try_ORACLE();
     if (!o.reverted) {
       s.oracle = o.value;
       s.save();
     }
   }
-  return s as Spoke;
+  // Reserve setup events that landed before AddSpoke are invisible to the
+  // template. Backfill once, when the constructor field is still empty.
+  let needsReserveBackfill = s.maxUserReservesLimit === null;
+  if (s.maxUserReservesLimit === null) {
+    let lim = sc.try_MAX_USER_RESERVES_LIMIT();
+    if (!lim.reverted) {
+      s.maxUserReservesLimit = lim.value;
+      s.save();
+    }
+  }
+  if (needsReserveBackfill) backfillSpokeReserves(spokeAddr, block, tx);
+}
+
+function backfillSpokeReserves(spokeAddr: Address, block: BigInt, tx: Bytes): void {
+  let sc = SpokeContract.bind(spokeAddr);
+  let count = sc.try_getReserveCount();
+  if (count.reverted) return;
+  let n = count.value.toI32();
+  for (let i = 0; i < n; i++) {
+    let reserveId = BigInt.fromI32(i);
+    let id = reserveIdOfSpoke(spokeAddr, reserveId);
+    let r = Reserve.load(id);
+    let res = sc.try_getReserve(reserveId);
+    if (res.reverted) continue;
+    if (r == null) {
+      r = new Reserve(id);
+      r.spoke = addrBytes(spokeAddr);
+      r.reserveId = reserveId;
+    }
+    r.assetId = BigInt.fromI32(res.value.assetId);
+    r.hub = addrBytes(res.value.hub);
+    r.underlying = addrBytes(res.value.underlying);
+    r.decimals = res.value.decimals;
+    if (r.collateralRisk === null) r.collateralRisk = res.value.collateralRisk;
+    let cfg = sc.try_getReserveConfig(reserveId);
+    if (!cfg.reverted) {
+      r.collateralRisk = cfg.value.collateralRisk;
+      r.paused = cfg.value.paused;
+      r.frozen = cfg.value.frozen;
+      r.borrowable = cfg.value.borrowable;
+      r.receiveSharesEnabled = cfg.value.receiveSharesEnabled;
+    }
+    let key = res.value.dynamicConfigKey;
+    r.latestDynamicConfigKey = key;
+    let dc = sc.try_getDynamicReserveConfig(reserveId, res.value.dynamicConfigKey);
+    if (!dc.reverted) {
+      r.collateralFactor = dc.value.collateralFactor;
+      r.maxLiquidationBonus = dc.value.maxLiquidationBonus;
+      r.liquidationFee = dc.value.liquidationFee;
+      let dcId = dynamicConfigIdOfSpoke(spokeAddr, reserveId, key);
+      if (DynamicReserveConfig.load(dcId) == null) {
+        let dyn = new DynamicReserveConfig(dcId);
+        dyn.reserve = id;
+        dyn.key = key;
+        dyn.collateralFactor = dc.value.collateralFactor;
+        dyn.maxLiquidationBonus = dc.value.maxLiquidationBonus;
+        dyn.liquidationFee = dc.value.liquidationFee;
+        dyn.createdAtBlock = block;
+        dyn.createdAtTx = tx;
+        dyn.save();
+      }
+    }
+    r.save();
+  }
 }
 
 // Fill assetId / hub / config from Spoke.getReserve() when the AddReserve

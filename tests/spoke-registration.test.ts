@@ -44,6 +44,12 @@ function mockHub(addr: Address, returnsHub: boolean): void {
   else fn.reverts();
 }
 
+function mockMarketBackfillReverts(addr: Address): void {
+  createMockedFunction(addr, "MAX_USER_RESERVES_LIMIT", "MAX_USER_RESERVES_LIMIT():(uint16)").reverts();
+  createMockedFunction(addr, "getLiquidationConfig", "getLiquidationConfig():((uint128,uint64,uint16))").reverts();
+  createMockedFunction(addr, "getReserveCount", "getReserveCount():(uint256)").reverts();
+}
+
 function addSpoke(spoke: Address): void {
   let event = changetype<AddSpoke>(newMockEvent());
   stamp(event);
@@ -125,6 +131,7 @@ test("AddSpoke indexes user spokes and skips fee receivers and tokenization vaul
   assert.dataSourceCount("Spoke", 0);
 
   mockOracle(MARKET, true);
+  mockMarketBackfillReverts(MARKET);
   addSpoke(MARKET);
   assert.entityCount("Spoke", 1);
   assert.dataSourceCount("Spoke", 1);
@@ -148,6 +155,7 @@ test("AddSpoke indexes user spokes and skips fee receivers and tokenization vaul
   assert.bytesEquals(linked.spokeAddress, Bytes.fromHexString(MARKET.toHexString()));
 
   mockOracle(MARKET_2, true);
+  mockMarketBackfillReverts(MARKET_2);
   addSpoke(MARKET_2);
   assert.entityCount("Spoke", 2);
   assert.dataSourceCount("Spoke", 2);
@@ -156,12 +164,14 @@ test("AddSpoke indexes user spokes and skips fee receivers and tokenization vaul
   // Base Coinbase Stocks is a static data source: still a Spoke, but no second template.
   dataSourceMock.setAddressAndNetwork(HUB, "base");
   mockOracle(STATIC_BASE, true);
+  mockMarketBackfillReverts(STATIC_BASE);
   addSpoke(STATIC_BASE);
   assert.entityCount("Spoke", 3);
   assert.dataSourceCount("Spoke", 2);
   assert.notInStore("NonMarketHubSpoke", STATIC_BASE.toHexString());
 
   mockOracle(BASE_DYNAMIC, true);
+  mockMarketBackfillReverts(BASE_DYNAMIC);
   addSpoke(BASE_DYNAMIC);
   assert.entityCount("Spoke", 4);
   assert.dataSourceCount("Spoke", 3);
@@ -170,6 +180,7 @@ test("AddSpoke indexes user spokes and skips fee receivers and tokenization vaul
   // Avalanche Main is a static data source from its deployment block.
   dataSourceMock.setAddressAndNetwork(HUB, "avalanche");
   mockOracle(AVALANCHE_MAIN, true);
+  mockMarketBackfillReverts(AVALANCHE_MAIN);
   addSpoke(AVALANCHE_MAIN);
   assert.entityCount("Spoke", 5);
   assert.dataSourceCount("Spoke", 3);

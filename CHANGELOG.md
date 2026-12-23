@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.3
+
+### Added
+- **Sentora hub on Ethereum.** `0xD138FcB0E8C52fDbB2Ac4573FA4d8925cf11e9c2`, start block 26190792 (proxy deployment). Its user-market spokes (RLUSD Yield, OUSD Yield, and the Sentora Bluechip) are discovered through `AddSpoke`, the same path as the other Ethereum spokes.
+
+### Fixed
+- **Spoke constructor and pre-`AddSpoke` reserve state.** On Ethereum, `SetSpokeImmutables` and the initial `UpdateLiquidationConfig` are emitted in the spoke deployment transaction, before the hub registers the spoke. A template created from `AddSpoke` does not see those events. Maple SyrupUSDG also emits `AddReserve` before its first `AddSpoke`. On first registration the mapping now reads `ORACLE()`, `MAX_USER_RESERVES_LIMIT()`, `getLiquidationConfig()`, and each reserve's `getReserve` / `getReserveConfig` / `getDynamicReserveConfig`. The spoke handler repeats that backfill if `maxUserReservesLimit` is still empty.
+
 ## v0.2.2
 
 ### Fixed
