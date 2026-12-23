@@ -549,7 +549,11 @@ export function handleSetUsingAsCollateral(event: SetUsingAsCollateralEvent): vo
 export function handleLiquidationCall(event: LiquidationCallEvent): void {
   let spokeAddr = dataSource.address();
   let collateralReserve = getOrCreateReserveLazy(spokeAddr, event.params.collateralReserveId);
-  let debtReserve = getOrCreateReserveLazy(spokeAddr, event.params.debtReserveId);
+  // Reserve.load returns a fresh instance. When both legs are the same reserve,
+  // a second copy would save the pre-liquidation counts over the debt leg.
+  let debtReserve = event.params.debtReserveId.equals(event.params.collateralReserveId)
+    ? collateralReserve
+    : getOrCreateReserveLazy(spokeAddr, event.params.debtReserveId);
   let user = getOrCreateUser(event.params.user);
   let liq = new LiquidationCall(eventIdOf(event.transaction.hash, event.logIndex));
   liq.spoke = addrBytes(spokeAddr);
