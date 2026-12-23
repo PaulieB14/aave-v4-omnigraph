@@ -63,6 +63,26 @@ const ZERO_ADDR = Address.fromString("0x0000000000000000000000000000000000000000
 
 // Spokes listed as static data sources in the manifest for this network.
 // A template must not also be created for these, or events double-index.
+const MAINNET_STATIC_SPOKES: string[] = [
+  "0x94e7a5dcbe816e498b89ab752661904e2f56c485", // Main
+  "0x973a023a77420ba610f06b3858ad991df6d85a08", // Bluechip
+  "0x3131fe68c4722e726fe6b2819ed68e514395b9a4", // Kelp
+  "0xe1900480ac69f0b296841cd01cc37546d92f35cd", // Lido
+  "0x58131e79531cab1d52301228d1f7b842f26b9649", // Ethena Correlated
+  "0xba1b3d55d249692b669a164024a838309b7508af", // Ethena Ecosystem
+  "0xbf10bdfe177de0336afd7fccf80a904e15386219", // Etherfi
+  "0xd8b93635b8c6d0ff98cbe90b5988e3f2d1cd9da1", // Forex
+  "0x65407b940966954b23dfa3caa5c0702bb42984dc", // Gold
+  "0x7ec68b5695e803e98a21a9a05d744f28b0a7753d", // Lombard
+  "0x956d8e0a89cfa3744428c4641b5a53b56167a7f9", // USDG Pendle
+  "0x774b9655413c34809c1f1b16b654465a89ebe989", // Maple SyrupUSDG
+  "0xad75ce6354f87f3135ce10621d385d8d1e2562c2", // PAXG Gold
+  "0x115af1c2db26cd8eca3f29055e4e424af4edf616", // Gold Correlated
+  "0x9ebf0c19bf7dfe859820cc09e846114b53814e52", // RLUSD Yield
+  "0xa37e7cdc557f3c7f745fb3f337b6439979662c46", // Bluechip Sentora
+  "0xbb97b61ad6747d337e5805f2d159d275bb1f0828", // OUSD Yield
+];
+
 const STATIC_SPOKES: string[] = [
   "0x17905db0e4a3514467539956c084180616ae7b8d", // base Coinbase Stocks
   "0x435272ceff93a1e657e8abfdf0a13e95900a3a56", // avalanche Main
@@ -73,8 +93,10 @@ const STATIC_SPOKES: string[] = [
 
 function isStaticSpoke(addr: Address): boolean {
   let n = dataSource.network();
-  if (n != "base" && n != "avalanche") return false;
-  return STATIC_SPOKES.includes(addr.toHexString().toLowerCase());
+  let a = addr.toHexString().toLowerCase();
+  if (n == "mainnet") return MAINNET_STATIC_SPOKES.includes(a);
+  if (n == "base" || n == "avalanche") return STATIC_SPOKES.includes(a);
+  return false;
 }
 
 function chainIdOf(): i32 {

@@ -323,6 +323,1366 @@ dataSources:
           handler: handleReclaim
         - event: EliminateDeficit(indexed uint256,indexed address,indexed address,uint256,uint256)
           handler: handleEliminateDeficit
+  - kind: ethereum/contract
+    name: SpokeMain
+    network: mainnet
+    source:
+      address: "0x94e7A5dCbE816e498b89aB752661904E2F56c485"
+      abi: Spoke
+      startBlock: 24720899
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeBluechip
+    network: mainnet
+    source:
+      address: "0x973a023A77420ba610f06b3858aD991Df6d85A08"
+      abi: Spoke
+      startBlock: 24720920
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeKelp
+    network: mainnet
+    source:
+      address: "0x3131FE68C4722e726fe6B2819ED68e514395B9a4"
+      abi: Spoke
+      startBlock: 24720908
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeLido
+    network: mainnet
+    source:
+      address: "0xe1900480ac69f0B296841Cd01cC37546d92F35Cd"
+      abi: Spoke
+      startBlock: 24720902
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeEthenaCorrelated
+    network: mainnet
+    source:
+      address: "0x58131E79531caB1d52301228d1f7b842F26B9649"
+      abi: Spoke
+      startBlock: 24720926
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeEthenaEcosystem
+    network: mainnet
+    source:
+      address: "0xba1B3D55D249692b669A164024A838309B7508AF"
+      abi: Spoke
+      startBlock: 24720923
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeEtherfi
+    network: mainnet
+    source:
+      address: "0xbF10BDfE177dE0336aFD7fcCF80A904E15386219"
+      abi: Spoke
+      startBlock: 24720905
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeForex
+    network: mainnet
+    source:
+      address: "0xD8B93635b8C6d0fF98CbE90b5988E3F2d1Cd9da1"
+      abi: Spoke
+      startBlock: 24720917
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeGold
+    network: mainnet
+    source:
+      address: "0x65407b940966954b23dfA3caA5C0702bB42984DC"
+      abi: Spoke
+      startBlock: 24720914
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeLombard
+    network: mainnet
+    source:
+      address: "0x7EC68b5695e803e98a21a9A05d744F28b0a7753D"
+      abi: Spoke
+      startBlock: 24720911
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeUsdgPendle
+    network: mainnet
+    source:
+      address: "0x956d8e0A89cfa3744428C4641b5a53B56167a7f9"
+      abi: Spoke
+      startBlock: 25094394
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeMapleSyrupUsdg
+    network: mainnet
+    source:
+      address: "0x774b9655413c34809c1f1b16b654465A89EBE989"
+      abi: Spoke
+      startBlock: 25594472
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokePaxgGold
+    network: mainnet
+    source:
+      address: "0xAD75cE6354f87F3135cE10621d385d8D1e2562C2"
+      abi: Spoke
+      startBlock: 25883381
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeGoldCorrelated
+    network: mainnet
+    source:
+      address: "0x115aF1C2db26cD8ECa3f29055E4E424AF4edF616"
+      abi: Spoke
+      startBlock: 26283896
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeRlusdYield
+    network: mainnet
+    source:
+      address: "0x9EbF0C19BF7dFE859820Cc09E846114b53814e52"
+      abi: Spoke
+      startBlock: 26190796
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeBluechipSentora
+    network: mainnet
+    source:
+      address: "0xA37e7cdC557f3C7f745FB3F337b6439979662c46"
+      abi: Spoke
+      startBlock: 26190808
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
+  - kind: ethereum/contract
+    name: SpokeOusdYield
+    network: mainnet
+    source:
+      address: "0xbb97b61Ad6747D337E5805F2d159d275BB1f0828"
+      abi: Spoke
+      startBlock: 26190802
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/spoke.ts
+      entities:
+        - Spoke
+        - SpokeLiquidationConfig
+        - SpokeLiquidationConfigSnapshot
+        - Reserve
+        - ReserveConfigSnapshot
+        - ReservePriceSourceSnapshot
+        - DynamicReserveConfig
+        - User
+        - UserSpokeAccount
+        - UserRiskPremiumSnapshot
+        - UserPositionManager
+        - UserActivity
+        - LiquidationCall
+        - PremiumDebtRefresh
+        - SpokeReportedDeficit
+        - SpokePositionManagerWhitelist
+        - UserReservePosition
+        - ReserveDaily
+        - SpokeDaily
+      abis:
+        - name: Spoke
+          file: ./abis/Spoke.json
+        - name: AaveOracle
+          file: ./abis/AaveOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
+      eventHandlers:
+        - event: SetSpokeImmutables(indexed address,uint16)
+          handler: handleSetSpokeImmutables
+        - event: UpdateLiquidationConfig((uint128,uint64,uint16))
+          handler: handleUpdateLiquidationConfig
+        - event: AddReserve(indexed uint256,indexed uint256,indexed address)
+          handler: handleAddReserve
+        - event: UpdateReserveConfig(indexed uint256,(uint24,bool,bool,bool,bool))
+          handler: handleUpdateReserveConfig
+        - event: UpdateReservePriceSource(indexed uint256,indexed address)
+          handler: handleUpdateReservePriceSource
+        - event: AddDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleAddDynamicReserveConfig
+        - event: UpdateDynamicReserveConfig(indexed uint256,indexed uint32,(uint16,uint32,uint16))
+          handler: handleUpdateDynamicReserveConfig
+        - event: UpdatePositionManager(indexed address,bool)
+          handler: handleUpdatePositionManager
+        - event: Supply(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: Borrow(indexed uint256,indexed address,indexed address,uint256,uint256)
+          handler: handleBorrow
+        - event: Repay(indexed uint256,indexed address,indexed address,uint256,uint256,(int256,int256,uint256))
+          handler: handleRepay
+        - event: LiquidationCall(indexed uint256,indexed uint256,indexed address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)
+          handler: handleLiquidationCall
+        - event: ReportDeficit(indexed uint256,indexed address,uint256,(int256,int256,uint256))
+          handler: handleSpokeReportDeficit
+        - event: SetUsingAsCollateral(indexed uint256,indexed address,indexed address,bool)
+          handler: handleSetUsingAsCollateral
+        - event: UpdateUserRiskPremium(indexed address,uint256)
+          handler: handleUpdateUserRiskPremium
+        - event: SetUserPositionManager(indexed address,indexed address,bool)
+          handler: handleSetUserPositionManager
+        - event: RefreshAllUserDynamicConfig(indexed address)
+          handler: handleRefreshAllUserDynamicConfig
+        - event: RefreshSingleUserDynamicConfig(indexed address,uint256)
+          handler: handleRefreshSingleUserDynamicConfig
+        - event: RefreshPremiumDebt(indexed uint256,indexed address,(int256,int256,uint256))
+          handler: handleRefreshPremiumDebt
 templates:
   - kind: ethereum/contract
     name: Spoke

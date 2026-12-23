@@ -27,9 +27,29 @@ Hub addresses match the [Aave address book](https://github.com/aave-dao/aave-add
 | **Hub Global Dollar** | `0x62d63197660c080236193CA60b70E49A08E90368` | 24722000 | Proxy deployed at 25318132; first events at 25396840. Start block is before deployment, so no Global Dollar event is skipped. |
 | **Hub Sentora** | `0xD138FcB0E8C52fDbB2Ac4573FA4d8925cf11e9c2` | 26190792 | Proxy deployment block. First `AddAsset`/`AddSpoke` at 26191476. |
 
-User-market spokes are discovered via `AddSpoke` when the address implements `ORACLE()`. On chain today that is 17 spokes: Main, Bluechip, Kelp, Lido, Ethena Correlated, Ethena Ecosystem, Etherfi, Forex, Gold, Lombard, USDG Pendle, Maple SyrupUSDG, PAXG Gold, Gold Correlated, RLUSD Yield, Sentora Bluechip, and OUSD Yield. The five spokes that were missing from the live v0.1.1 subgraph are included once their hub is indexed: RLUSD Yield, Sentora Bluechip, and OUSD Yield come from Sentora `AddSpoke`; PAXG Gold and Gold Correlated come from Global Dollar `AddSpoke`. Treasury fee receivers and TokenizationSpoke vaults are registered on the Hub too, but they are not indexed as `Spoke` entities and do not spawn a Spoke template.
+The 17 user-market spokes are static data sources, each starting at the block of its first event. `AddSpoke` attaches the hub and does not create a second data source for these addresses. A spoke added later still gets a template when `ORACLE()` returns a non-zero address. Treasury fee receivers and TokenizationSpoke vaults are registered on the Hub too, but they are not indexed as `Spoke` entities and do not spawn a Spoke template.
 
-`SetSpokeImmutables` and the initial `UpdateLiquidationConfig` are emitted in each spoke's deployment transaction, before `AddSpoke`. Maple SyrupUSDG also adds reserves before `AddSpoke`. The template therefore misses those events. On first registration the mapping reads the current oracle, `maxUserReservesLimit`, liquidation config, and reserve config from the spoke.
+| Spoke | Address | startBlock |
+|---|---|---|
+| Main | `0x94e7A5dCbE816e498b89aB752661904E2F56c485` | 24720899 |
+| Lido | `0xe1900480ac69f0B296841Cd01cC37546d92F35Cd` | 24720902 |
+| Etherfi | `0xbF10BDfE177dE0336aFD7fcCF80A904E15386219` | 24720905 |
+| Kelp | `0x3131FE68C4722e726fe6B2819ED68e514395B9a4` | 24720908 |
+| Lombard | `0x7EC68b5695e803e98a21a9A05d744F28b0a7753D` | 24720911 |
+| Gold | `0x65407b940966954b23dfA3caA5C0702bB42984DC` | 24720914 |
+| Forex | `0xD8B93635b8C6d0fF98CbE90b5988E3F2d1Cd9da1` | 24720917 |
+| Bluechip | `0x973a023A77420ba610f06b3858aD991Df6d85A08` | 24720920 |
+| Ethena Ecosystem | `0xba1B3D55D249692b669A164024A838309B7508AF` | 24720923 |
+| Ethena Correlated | `0x58131E79531caB1d52301228d1f7b842F26B9649` | 24720926 |
+| USDG Pendle | `0x956d8e0A89cfa3744428C4641b5a53B56167a7f9` | 25094394 |
+| Maple SyrupUSDG | `0x774b9655413c34809c1f1b16b654465A89EBE989` | 25594472 |
+| PAXG Gold | `0xAD75cE6354f87F3135cE10621d385d8D1e2562C2` | 25883381 |
+| RLUSD Yield | `0x9EbF0C19BF7dFE859820Cc09E846114b53814e52` | 26190796 |
+| OUSD Yield | `0xbb97b61Ad6747D337E5805F2d159d275BB1f0828` | 26190802 |
+| Bluechip Sentora | `0xA37e7cdC557f3C7f745FB3F337b6439979662c46` | 26190808 |
+| Gold Correlated | `0x115aF1C2db26cD8ECa3f29055E4E424AF4edF616` | 26283896 |
+
+Each start block is the proxy deployment block. `eth_getLogs` shows no spoke log before that block, and the first log, including `SetSpokeImmutables` and the initial `UpdateLiquidationConfig`, is in that same block. Maple SyrupUSDG's first `AddSpoke` is block 25662269, the same block as its `AddReserve`.
 
 ## Validation
 
@@ -39,7 +59,7 @@ RPC checks against a deployed subgraph:
 GRAPHQL_URL=https://api.studio.thegraph.com/query/<id>/aave-v4/<version> npm run validate:ethereum
 ```
 
-`GRAPHQL_URL` is required. The script reads the subgraph `_meta` block, then compares every hub, asset, spoke, reserve, and a `USER_SAMPLE` of users (default 500) with archive `eth_call` results at that block. It uses public Ethereum RPCs and does not use a deploy key. See `scripts/validate-ethereum.mjs`.
+`GRAPHQL_URL` is required. The script reads every subgraph entity first, then compares hubs, spokes, reserves, every position, every spoke account, supplier and borrower counts, and position-manager whitelist rows with archive reads. Positions are compared at `updatedAtBlock`. Account fields are compared at the block of `updatedAt`. Reserve supplied, debt, price, and USD totals are compared at the block of `lastPriceTimestamp`. Hubs and spokes that are not live at the `_meta` block are skipped and listed. The script uses public Ethereum RPCs and does not use a deploy key. See `scripts/validate-ethereum.mjs`.
 
 ## Contracts indexed (Avalanche C-Chain)
 

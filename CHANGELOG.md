@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.4
+
+### Added
+- **Static Ethereum market spokes.** The 17 user-market spokes are data sources in `subgraph.yaml`, each starting at the block of its first event (the proxy deployment transaction). `SetSpokeImmutables`, the initial `UpdateLiquidationConfig`, and the later pre-`AddSpoke` liquidation and position-manager updates on RLUSD Yield, OUSD Yield, and Bluechip Sentora are indexed from those events. `AddSpoke` still attaches `hub` when the spoke row already exists, and it does not create a template for these addresses. Future spokes still use the template.
+
+### Fixed
+- **Reserve metadata and risk parameters at setup.** `AddReserve` stores `underlying`, `symbol`, `name`, and `decimals`. `AddDynamicReserveConfig` and `UpdateDynamicReserveConfig` store `collateralFactor`, `maxLiquidationBonus`, and `liquidationFee` from the latest dynamic config key. These fields no longer wait for the first supply or borrow.
+- Maple SyrupUSDG's first `AddSpoke` is block 25662269, the same block as its `AddReserve` and before the first `Supply` at 25662272.
+
 ## v0.2.3
 
 ### Added

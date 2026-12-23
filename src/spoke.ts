@@ -1,7 +1,7 @@
 import { Address, BigDecimal, BigInt, Bytes, dataSource } from "@graphprotocol/graph-ts";
 import {
   ZERO_BD, toUSD, refreshReserve, refreshPosition, refreshAccount, refreshUserAccountOnly, trackDaily,
-  hourOfWeekUTC, dayOfWeekUTC, isUSMarketHours,
+  hourOfWeekUTC, dayOfWeekUTC, isUSMarketHours, ensureMetadata,
 } from "./v2";
 import {
   SetSpokeImmutables as SetSpokeImmutablesEvent,
@@ -322,6 +322,7 @@ export function handleAddReserve(event: AddReserveEvent): void {
   // Always trust the event over any lazily-created placeholder.
   r.assetId = event.params.assetId;
   r.hub = addrBytes(event.params.hub);
+  ensureMetadata(r, spokeAddr);
   r.save();
   getOrCreateSpoke(spokeAddr, event.block.number, event.transaction.hash);
 }
@@ -376,6 +377,9 @@ export function handleAddDynamicReserveConfig(event: AddDynamicReserveConfigEven
   cfg.createdAtTx = event.transaction.hash;
   cfg.save();
   r.latestDynamicConfigKey = key;
+  r.collateralFactor = event.params.config.collateralFactor;
+  r.maxLiquidationBonus = event.params.config.maxLiquidationBonus;
+  r.liquidationFee = event.params.config.liquidationFee;
   r.save();
 }
 
@@ -384,17 +388,23 @@ export function handleUpdateDynamicReserveConfig(event: UpdateDynamicReserveConf
   let r = getOrCreateReserveLazy(spokeAddr, event.params.reserveId);
   let key = event.params.dynamicConfigKey;
   let id = dynamicConfigIdOf(spokeAddr, event.params.reserveId, key);
-  if (DynamicReserveConfig.load(id) != null) return; // immutable; new key on each real change
-  let cfg = new DynamicReserveConfig(id);
-  cfg.reserve = r.id;
-  cfg.key = key;
-  cfg.collateralFactor = event.params.config.collateralFactor;
-  cfg.maxLiquidationBonus = event.params.config.maxLiquidationBonus;
-  cfg.liquidationFee = event.params.config.liquidationFee;
-  cfg.createdAtBlock = event.block.number;
-  cfg.createdAtTx = event.transaction.hash;
-  cfg.save();
+  // DynamicReserveConfig is immutable. A repeated key does not create a second row,
+  // but the reserve's live risk parameters still follow this event.
+  if (DynamicReserveConfig.load(id) == null) {
+    let cfg = new DynamicReserveConfig(id);
+    cfg.reserve = r.id;
+    cfg.key = key;
+    cfg.collateralFactor = event.params.config.collateralFactor;
+    cfg.maxLiquidationBonus = event.params.config.maxLiquidationBonus;
+    cfg.liquidationFee = event.params.config.liquidationFee;
+    cfg.createdAtBlock = event.block.number;
+    cfg.createdAtTx = event.transaction.hash;
+    cfg.save();
+  }
   r.latestDynamicConfigKey = key;
+  r.collateralFactor = event.params.config.collateralFactor;
+  r.maxLiquidationBonus = event.params.config.maxLiquidationBonus;
+  r.liquidationFee = event.params.config.liquidationFee;
   r.save();
 }
 
