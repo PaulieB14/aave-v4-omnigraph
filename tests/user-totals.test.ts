@@ -42,6 +42,8 @@ function mockSpokeReads(spoke: Address): void {
   mockReverts(spoke, "getReserve", "getReserve(uint256):((address,address,uint16,uint8,uint24,uint8,uint32))", [reserveArg]);
   mockReverts(spoke, "getLiquidationConfig", "getLiquidationConfig():((uint128,uint64,uint16))", []);
   mockReverts(spoke, "ORACLE", "ORACLE():(address)", []);
+  mockReverts(spoke, "MAX_USER_RESERVES_LIMIT", "MAX_USER_RESERVES_LIMIT():(uint16)", []);
+  mockReverts(spoke, "getReserveCount", "getReserveCount():(uint256)", []);
   mockReverts(spoke, "getReserveSuppliedAssets", "getReserveSuppliedAssets(uint256):(uint256)", [reserveArg]);
   mockReverts(spoke, "getReserveTotalDebt", "getReserveTotalDebt(uint256):(uint256)", [reserveArg]);
   mockReverts(spoke, "getUserSuppliedAssets", "getUserSuppliedAssets(uint256,address):(uint256)", [reserveArg, userArg]);

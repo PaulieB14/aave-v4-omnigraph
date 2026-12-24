@@ -68,7 +68,7 @@ export function isUSMarketHours(ts: BigInt): boolean {
 }
 
 // ── metadata + pricing ───────────────────────────────────
-function ensureMetadata(r: Reserve, spokeAddr: Address): void {
+export function ensureMetadata(r: Reserve, spokeAddr: Address): void {
   if (r.decimals != 0 && r.symbol !== null) return;
   let res = SpokeContract.bind(spokeAddr).try_getReserve(r.reserveId);
   if (res.reverted) return;

@@ -39,6 +39,9 @@ import {
   HubSpokeFlow,
   HubAssetDaily,
   Spoke,
+  SpokeLiquidationConfig,
+  Reserve,
+  DynamicReserveConfig,
   NonMarketHubSpoke,
   FeeMint,
   Sweep,
@@ -53,12 +56,33 @@ const CORE = "0xcca852bc40e560adc3b1cc58ca5b55638ce826c9";
 const PLUS = "0x06002e9c4412cb7814a791ea3666d905871e536a";
 const PRIME = "0x943827dca022d0f354a8a8c332da1e5eb9f9f931";
 const GLOBAL_DOLLAR = "0x62d63197660c080236193ca60b70e49a08e90368";
+const SENTORA = "0xd138fcb0e8c52fdbb2ac4573fa4d8925cf11e9c2";
 const COINBASE_STOCKS = "0xa4d5947eb727a052bae69c593ffc84247ec9864e";
 const AVALANCHE_CORE = "0xd07369fae4a5bb13c9ce446b052c7867b1abdf6e";
 const ZERO_ADDR = Address.fromString("0x0000000000000000000000000000000000000000");
 
 // Spokes listed as static data sources in the manifest for this network.
 // A template must not also be created for these, or events double-index.
+const MAINNET_STATIC_SPOKES: string[] = [
+  "0x94e7a5dcbe816e498b89ab752661904e2f56c485", // Main
+  "0x973a023a77420ba610f06b3858ad991df6d85a08", // Bluechip
+  "0x3131fe68c4722e726fe6b2819ed68e514395b9a4", // Kelp
+  "0xe1900480ac69f0b296841cd01cc37546d92f35cd", // Lido
+  "0x58131e79531cab1d52301228d1f7b842f26b9649", // Ethena Correlated
+  "0xba1b3d55d249692b669a164024a838309b7508af", // Ethena Ecosystem
+  "0xbf10bdfe177de0336afd7fccf80a904e15386219", // Etherfi
+  "0xd8b93635b8c6d0ff98cbe90b5988e3f2d1cd9da1", // Forex
+  "0x65407b940966954b23dfa3caa5c0702bb42984dc", // Gold
+  "0x7ec68b5695e803e98a21a9a05d744f28b0a7753d", // Lombard
+  "0x956d8e0a89cfa3744428c4641b5a53b56167a7f9", // USDG Pendle
+  "0x774b9655413c34809c1f1b16b654465a89ebe989", // Maple SyrupUSDG
+  "0xad75ce6354f87f3135ce10621d385d8d1e2562c2", // PAXG Gold
+  "0x115af1c2db26cd8eca3f29055e4e424af4edf616", // Gold Correlated
+  "0x9ebf0c19bf7dfe859820cc09e846114b53814e52", // RLUSD Yield
+  "0xa37e7cdc557f3c7f745fb3f337b6439979662c46", // Bluechip Sentora
+  "0xbb97b61ad6747d337e5805f2d159d275bb1f0828", // OUSD Yield
+];
+
 const STATIC_SPOKES: string[] = [
   "0x17905db0e4a3514467539956c084180616ae7b8d", // base Coinbase Stocks
   "0x435272ceff93a1e657e8abfdf0a13e95900a3a56", // avalanche Main
@@ -69,8 +93,10 @@ const STATIC_SPOKES: string[] = [
 
 function isStaticSpoke(addr: Address): boolean {
   let n = dataSource.network();
-  if (n != "base" && n != "avalanche") return false;
-  return STATIC_SPOKES.includes(addr.toHexString().toLowerCase());
+  let a = addr.toHexString().toLowerCase();
+  if (n == "mainnet") return MAINNET_STATIC_SPOKES.includes(a);
+  if (n == "base" || n == "avalanche") return STATIC_SPOKES.includes(a);
+  return false;
 }
 
 function chainIdOf(): i32 {
@@ -86,6 +112,7 @@ function hubName(addr: Address): string {
   if (a == PLUS) return "Plus";
   if (a == PRIME) return "Prime";
   if (a == GLOBAL_DOLLAR) return "Global Dollar";
+  if (a == SENTORA) return "Sentora";
   if (a == COINBASE_STOCKS) return "Coinbase Stocks";
   return "Unknown";
 }
@@ -185,10 +212,91 @@ function ensureUserSpoke(addr: Address, block: BigInt, tx: Bytes): Spoke | null 
   s.createdAtTx = tx;
   s.hub = Bytes.fromHexString(dataSource.address().toHexString());
   s.save();
+  // Constructor events and any AddReserve before this AddSpoke are not seen by
+  // the template. Read current spoke and reserve state now.
+  backfillMarketSpoke(s as Spoke, addr, block, tx);
   // Spokes indexed by a static data source (deployed + configured before the
   // hub's AddSpoke) must not also get a template, or events double-index.
   if (!isStaticSpoke(addr)) SpokeTemplate.create(addr);
   return s as Spoke;
+}
+
+function backfillMarketSpoke(s: Spoke, spokeAddr: Address, block: BigInt, tx: Bytes): void {
+  let probe = SpokeProbe.bind(spokeAddr);
+  if (s.oracle === null) {
+    let o = probe.try_ORACLE();
+    if (!o.reverted) s.oracle = o.value;
+  }
+  if (s.maxUserReservesLimit === null) {
+    let lim = probe.try_MAX_USER_RESERVES_LIMIT();
+    if (!lim.reverted) s.maxUserReservesLimit = lim.value;
+  }
+  if (s.liquidationConfig === null) {
+    let lc = probe.try_getLiquidationConfig();
+    if (!lc.reverted) {
+      let id = addrId(spokeAddr);
+      let c = new SpokeLiquidationConfig(id);
+      c.spoke = id;
+      c.targetHealthFactor = lc.value.targetHealthFactor;
+      c.healthFactorForMaxBonus = lc.value.healthFactorForMaxBonus;
+      c.liquidationBonusFactor = lc.value.liquidationBonusFactor;
+      c.updatedAtBlock = block;
+      c.updatedAtTx = tx;
+      c.save();
+      s.liquidationConfig = id;
+    }
+  }
+  s.save();
+  let count = probe.try_getReserveCount();
+  if (count.reverted) return;
+  let n = count.value.toI32();
+  for (let i = 0; i < n; i++) {
+    let reserveId = BigInt.fromI32(i);
+    let id = hubAssetIdOf(spokeAddr, reserveId);
+    let r = Reserve.load(id);
+    let res = probe.try_getReserve(reserveId);
+    if (res.reverted) continue;
+    if (r == null) {
+      r = new Reserve(id);
+      r.spoke = addrId(spokeAddr);
+      r.reserveId = reserveId;
+    }
+    r.assetId = BigInt.fromI32(res.value.assetId);
+    r.hub = addrId(res.value.hub);
+    r.underlying = addrId(res.value.underlying);
+    r.decimals = res.value.decimals;
+    let cfg = probe.try_getReserveConfig(reserveId);
+    if (!cfg.reverted) {
+      r.collateralRisk = cfg.value.collateralRisk;
+      r.paused = cfg.value.paused;
+      r.frozen = cfg.value.frozen;
+      r.borrowable = cfg.value.borrowable;
+      r.receiveSharesEnabled = cfg.value.receiveSharesEnabled;
+    } else if (r.collateralRisk === null) {
+      r.collateralRisk = res.value.collateralRisk;
+    }
+    let key = res.value.dynamicConfigKey;
+    r.latestDynamicConfigKey = key;
+    let dc = probe.try_getDynamicReserveConfig(reserveId, res.value.dynamicConfigKey);
+    if (!dc.reverted) {
+      r.collateralFactor = dc.value.collateralFactor;
+      r.maxLiquidationBonus = dc.value.maxLiquidationBonus;
+      r.liquidationFee = dc.value.liquidationFee;
+      let dcId = id.concat(Bytes.fromByteArray(Bytes.fromBigInt(key)));
+      if (DynamicReserveConfig.load(dcId) == null) {
+        let dyn = new DynamicReserveConfig(dcId);
+        dyn.reserve = id;
+        dyn.key = key;
+        dyn.collateralFactor = dc.value.collateralFactor;
+        dyn.maxLiquidationBonus = dc.value.maxLiquidationBonus;
+        dyn.liquidationFee = dc.value.liquidationFee;
+        dyn.createdAtBlock = block;
+        dyn.createdAtTx = tx;
+        dyn.save();
+      }
+    }
+    r.save();
+  }
 }
 
 function setFlowSpoke(f: HubSpokeFlow, spoke: Spoke | null, addr: Address): void {

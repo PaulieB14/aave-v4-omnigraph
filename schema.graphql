@@ -19,7 +19,7 @@
 # ── Hubs ────────────────────────────────────────────────────
 type Hub @entity(immutable: false) {
   id: Bytes! # address
-  name: String! # "Core" | "Plus" | "Prime"
+  name: String! # "Core" | "Plus" | "Prime" | "Global Dollar" | "Sentora"
   chainId: Int!
   createdAtBlock: BigInt!
   createdAtTx: Bytes!

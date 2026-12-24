@@ -12,5 +12,96 @@
     "stateMutability": "view",
     "inputs": [],
     "outputs": [{ "name": "", "type": "address" }]
+  },
+  {
+    "type": "function",
+    "name": "MAX_USER_RESERVES_LIMIT",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint16" }]
+  },
+  {
+    "type": "function",
+    "name": "getLiquidationConfig",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "components": [
+          { "name": "targetHealthFactor", "type": "uint128" },
+          { "name": "healthFactorForMaxBonus", "type": "uint64" },
+          { "name": "liquidationBonusFactor", "type": "uint16" }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "getReserveCount",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [{ "name": "", "type": "uint256" }]
+  },
+  {
+    "type": "function",
+    "name": "getReserve",
+    "stateMutability": "view",
+    "inputs": [{ "name": "reserveId", "type": "uint256" }],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "components": [
+          { "name": "underlying", "type": "address" },
+          { "name": "hub", "type": "address" },
+          { "name": "assetId", "type": "uint16" },
+          { "name": "decimals", "type": "uint8" },
+          { "name": "collateralRisk", "type": "uint24" },
+          { "name": "flags", "type": "uint8" },
+          { "name": "dynamicConfigKey", "type": "uint32" }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "getReserveConfig",
+    "stateMutability": "view",
+    "inputs": [{ "name": "reserveId", "type": "uint256" }],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "components": [
+          { "name": "collateralRisk", "type": "uint24" },
+          { "name": "paused", "type": "bool" },
+          { "name": "frozen", "type": "bool" },
+          { "name": "borrowable", "type": "bool" },
+          { "name": "receiveSharesEnabled", "type": "bool" }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "getDynamicReserveConfig",
+    "stateMutability": "view",
+    "inputs": [
+      { "name": "reserveId", "type": "uint256" },
+      { "name": "dynamicConfigKey", "type": "uint32" }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "components": [
+          { "name": "collateralFactor", "type": "uint16" },
+          { "name": "maxLiquidationBonus", "type": "uint32" },
+          { "name": "liquidationFee", "type": "uint16" }
+        ]
+      }
+    ]
   }
 ]

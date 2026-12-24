@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.2.4
+
+### Added
+- **Static Ethereum market spokes.** The 17 user-market spokes are data sources in `subgraph.yaml`, each starting at the block of its first event (the proxy deployment transaction). `SetSpokeImmutables`, the initial `UpdateLiquidationConfig`, and the later pre-`AddSpoke` liquidation and position-manager updates on RLUSD Yield, OUSD Yield, and Bluechip Sentora are indexed from those events. `AddSpoke` still attaches `hub` when the spoke row already exists, and it does not create a template for these addresses. Future spokes still use the template.
+
+### Fixed
+- **Reserve metadata and risk parameters at setup.** `AddReserve` stores `underlying`, `symbol`, `name`, and `decimals`. `AddDynamicReserveConfig` and `UpdateDynamicReserveConfig` store `collateralFactor`, `maxLiquidationBonus`, and `liquidationFee` from the latest dynamic config key. These fields no longer wait for the first supply or borrow.
+- Maple SyrupUSDG's first `AddSpoke` is block 25662269, the same block as its `AddReserve` and before the first `Supply` at 25662272.
+
+## v0.2.3
+
+### Added
+- **Sentora hub on Ethereum.** `0xD138FcB0E8C52fDbB2Ac4573FA4d8925cf11e9c2`, start block 26190792 (proxy deployment). Its user-market spokes (RLUSD Yield, OUSD Yield, and the Sentora Bluechip) are discovered through `AddSpoke`, the same path as the other Ethereum spokes.
+
+### Fixed
+- **Spoke constructor and pre-`AddSpoke` reserve state.** On Ethereum, `SetSpokeImmutables` and the initial `UpdateLiquidationConfig` are emitted in the spoke deployment transaction, before the hub registers the spoke. A template created from `AddSpoke` does not see those events. Maple SyrupUSDG also emits `AddReserve` before its first `AddSpoke`. On first registration the mapping now reads `ORACLE()`, `MAX_USER_RESERVES_LIMIT()`, `getLiquidationConfig()`, and each reserve's `getReserve` / `getReserveConfig` / `getDynamicReserveConfig`. The spoke handler repeats that backfill if `maxUserReservesLimit` is still empty.
+
 ## v0.2.2
 
 ### Fixed

@@ -618,6 +618,69 @@
  },
  {
   "type": "function",
+  "name": "MAX_USER_RESERVES_LIMIT",
+  "stateMutability": "view",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint16"
+   }
+  ]
+ },
+ {
+  "type": "function",
+  "name": "getReserveCount",
+  "stateMutability": "view",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "function",
+  "name": "getReserveConfig",
+  "stateMutability": "view",
+  "inputs": [
+   {
+    "name": "reserveId",
+    "type": "uint256"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "tuple",
+    "components": [
+     {
+      "name": "collateralRisk",
+      "type": "uint24"
+     },
+     {
+      "name": "paused",
+      "type": "bool"
+     },
+     {
+      "name": "frozen",
+      "type": "bool"
+     },
+     {
+      "name": "borrowable",
+      "type": "bool"
+     },
+     {
+      "name": "receiveSharesEnabled",
+      "type": "bool"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "type": "function",
   "name": "getReserve",
   "stateMutability": "view",
   "inputs": [
